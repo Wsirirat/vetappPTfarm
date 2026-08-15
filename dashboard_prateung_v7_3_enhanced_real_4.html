@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm Prateung v7.3 — Complete Analytics with TDRC Quality Data</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#F7F3EE;--card:#FFF;--card2:#FAF6F2;--border:#E1BEA0;--text:#3D2B1F;--muted:#AA7C64;--rose:#D48883;--sand:#EFD9BD;--good:#5a8c3a;--warn:#c8924a;--bad:#b85c52;--sienna:#7A3D2E;--info:#4a7c9e}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Sarabun',sans-serif;font-size:14px;background:var(--bg);color:var(--text);line-height:1.6}
+.hdr{background:linear-gradient(135deg,var(--sand),#F0BCB4,var(--sand));padding:14px 16px;border-bottom:3px solid var(--rose);position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.hdr h1{font-family:'Kanit';font-size:22px;font-weight:700;color:var(--sienna)}
+.hdr p{font-size:10px;color:var(--muted);margin-top:2px}
+.nav{display:flex;gap:3px;padding:8px;background:var(--card);border-bottom:2px solid var(--border);overflow-x:auto;position:sticky;top:68px;z-index:99}
+.nb{font-family:'Sarabun';font-size:11px;font-weight:600;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card2);color:var(--text);cursor:pointer;white-space:nowrap;transition:.2s}
+.nb:hover{background:var(--sand)}.nb.a{background:var(--rose);color:#fff;border-color:var(--rose)}
+.mx{max-width:1600px;margin:0 auto;padding:12px}
+.sec{display:none}.sec.a{display:block}
+.c{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ct{font-family:'Kanit';font-size:14px;font-weight:700;color:var(--sienna);margin-bottom:8px;border-bottom:2px solid var(--sand);padding-bottom:6px}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin-bottom:10px}
+.k{background:var(--card2);border:2px solid var(--border);border-radius:8px;padding:8px;text-align:center;border-left:4px solid var(--border)}
+.kl{font-size:8px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.kv{font-family:'Kanit';font-size:18px;font-weight:700;color:var(--text);margin:2px 0}.kv .u{font-size:8px;font-weight:400;color:var(--muted)}
+.k.g{border-left-color:var(--good);background:#5a8c3a08}.k.w{border-left-color:var(--warn);background:#c8924a08}.k.b{border-left-color:var(--bad);background:#b85c5208}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cw{position:relative;height:280px;margin:8px 0;background:var(--card2);border-radius:8px;padding:8px}
+.cw.t{height:340px}.cw.s{height:220px}
+.dt{width:100%;border-collapse:collapse;font-size:10px;margin-top:8px}
+.dt th{background:var(--sand);color:var(--sienna);padding:5px;text-align:left;font-weight:700;font-size:9px;border-bottom:2px solid var(--border)}
+.dt td{padding:4px 5px;border-bottom:1px solid rgba(225,190,160,.3)}.dt .n{text-align:right;font-family:'Kanit';font-weight:600}
+.dt tr:hover td{background:rgba(239,217,189,.15)}
+.bg{display:inline-block;padding:2px 6px;border-radius:10px;font-size:8px;font-weight:700}
+.bg-g{background:#5a8c3a15;color:#3a5a2a;border:1px solid #5a8c3a40}
+.bg-w{background:#c8924a15;color:#8a5e20;border:1px solid #c8924a40}
+.bg-b{background:#b85c5215;color:#8a2a20;border:1px solid #b85c5240}
+.bg-i{background:#4a7c9e15;color:#2a5070;border:1px solid #4a7c9e40}
+.ib{background:rgba(212,136,131,.08);border-left:3px solid var(--rose);padding:6px;margin:6px 0;border-radius:4px;font-size:9px;line-height:1.3}
+.eb{background:rgba(74,124,158,.08);border-left:3px solid var(--info);padding:6px;margin:6px 0;border-radius:4px;font-size:9px;line-height:1.3}
+.pb{border:2px solid var(--border);border-radius:8px;padding:8px;margin:6px 0;border-left:4px solid var(--border);font-size:9px}
+.pb.cr{border-left-color:#b85c52;background:#b85c5208}.pb.hi{border-left-color:#c8924a;background:#c8924a08}
+.cow-sel{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.cow-btn{padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card2);font-size:10px;cursor:pointer;font-weight:600;transition:.2s}
+.cow-btn:hover{background:var(--sand)}.cow-btn.sel{background:var(--rose);color:#fff;border-color:var(--rose)}
+.ft{text-align:center;padding:8px;font-size:9px;color:var(--muted);border-top:2px solid var(--border);margin-top:14px}
+@media(max-width:768px){.g2,.g3{grid-template-columns:1fr}.cw{height:220px}.cw.t{height:280px}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+<h1>🐄 FARM PRATEUNG v7.3 — Real Data Analytics Dashboard</h1>
+<p>125 Active Milking Cows | 68 Pregnant (54.4%) | Real Milk Volumes Jan 2025–Jul 2026 | Multi-Cycle Analysis | Holistic 6-Dimension Assessment</p>
+</div>
+<div class="nav" id="nav"></div>
+<div class="mx">
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="sec a" id="s-overview">
+<div class="c"><div class="ct">📊 Farm Scorecard — Real Data (July 2026 Visit)</div>
+<div class="kg">
+<div class="k g"><div class="kl">Total Herd</div><div class="kv">200</div></div>
+<div class="k g"><div class="kl">Active Milking</div><div class="kv">125</div></div>
+<div class="k g"><div class="kl">Pregnant</div><div class="kv">68<span class="u">(54%)</span></div></div>
+<div class="k g"><div class="kl">Daily Milk</div><div class="kv">2,828<span class="u">kg</span></div></div>
+<div class="k g"><div class="kl">Avg Milk/Cow</div><div class="kv">19.5<span class="u">kg</span></div></div>
+<div class="k g"><div class="kl">IOFC/Cow/Day</div><div class="kv">306<span class="u">฿</span></div></div>
+<div class="k g"><div class="kl">SPC (Real)</div><div class="kv">1.8</div></div>
+<div class="k g"><div class="kl">Days Open (Med)</div><div class="kv">93<span class="u">d</span></div></div>
+</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📈 6-Dimension Radar</div><div class="cw"><canvas id="ch_radar"></canvas></div></div>
+<div class="c"><div class="ct">📊 DIM Distribution (125 Active Cows)</div><div class="cw"><canvas id="ch_dimDist"></canvas></div>
+<div class="eb"><strong>💡 Insight:</strong> 34.4% cows at 201-305 DIM — typical for Thai seasonal calving. Only 12.8% >306 DIM, improved from earlier assessment. 54% pregnancy rate shows reproduction has partially recovered.</div>
+</div>
+</div>
+
+<div class="c"><div class="ct">🔔 Updated Status — Pregnancy Discovery</div>
+<div class="eb" style="font-size:10px;">
+<strong>⚡ CRITICAL UPDATE:</strong> Raw data reveals <strong>68 of 125 (54.4%) active milking cows are confirmed pregnant</strong> — including ALL 5 previously flagged "problem" cows (#101, #121, #136, #142, #153). 
+This means the <strong>reproduction system IS functioning</strong> — the high SPC reflects HISTORICAL difficulty but the most recent AI attempts have succeeded. 
+<strong>Revised Priority:</strong> Focus shifts from "emergency reproduction rescue" to "sustaining momentum & preventing recurrence."
+</div>
+</div>
+</div>
+
+<!-- ═══ INDIVIDUAL COWS ═══ -->
+<div class="sec" id="s-cows">
+<div class="c"><div class="ct">🐄 Individual Cow Analysis — Real Lactation Curves + 305-Day Production</div>
+<p style="font-size:10px;color:var(--muted);margin-bottom:6px;">Select a cow to view detailed analytics with 305ME production per cycle. Benchmark: Thai crossbred avg 5,500 kg | Top farm 6,500 kg | Holstein 8,000+ kg</p>
+<div class="cow-sel" id="cowSel"></div>
+</div>
+
+<div id="cowDetail">
+<div class="g2">
+<div class="c"><div class="ct" id="cowChartTitle">📈 Lactation Curve</div><div class="cw t"><canvas id="ch_cowLact"></canvas></div></div>
+<div class="c">
+<div class="ct">📋 Cow Profile & 305ME</div>
+<div id="cowProfile" style="font-size:10px;"></div>
+</div>
+</div>
+<div class="c"><div class="ct" id="me305Title">📊 305-Day Production (305ME) per Lactation Cycle</div>
+<div class="cw"><canvas id="ch_305me"></canvas></div>
+<div class="eb"><strong>Benchmarks:</strong> Red dashed = Thai crossbred avg (5,500 kg) | Orange dashed = Top Thai farm (6,500 kg) | Green dashed = Holstein target (8,000 kg). Trend UPWARD across cycles = improving genetics + management.</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ MULTI-CYCLE ═══ -->
+<div class="sec" id="s-multi">
+<div class="c"><div class="ct">🔄 Multi-Cycle Analysis — Lactation Recovery Across Pregnancies</div>
+<div class="kg">
+<div class="k g"><div class="kl">Multi-Cycle Cows</div><div class="kv">263</div></div>
+<div class="k g"><div class="kl">5-Cycle Cows</div><div class="kv">6</div></div>
+<div class="k g"><div class="kl">4-Cycle Cows</div><div class="kv">49</div></div>
+<div class="k g"><div class="kl">3-Cycle Cows</div><div class="kv">84</div></div>
+<div class="k g"><div class="kl">2-Cycle Cows</div><div class="kv">122</div></div>
+<div class="k g"><div class="kl">Avg Recovery</div><div class="kv">92<span class="u">%</span></div></div>
+</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📊 Multi-Cycle Comparison: Top Performers</div><div class="cw t"><canvas id="ch_multiCycle"></canvas></div>
+<div class="eb"><strong>💡 Multi-Cycle = Proven Fertility:</strong> Gaps in curves = successful pregnancy + dry period. Each resumption proves the cow can conceive, carry to term, and recover production. These are your ELITE genetics.</div>
+</div>
+<div class="c"><div class="ct">📈 Cycle Count Distribution</div><div class="cw"><canvas id="ch_cycleDist"></canvas></div>
+<div class="eb"><strong>💡 Genetic Value:</strong> 6 cows with 5 completed lactation cycles are the most genetically valuable animals in the herd. Their daughters should be prioritized for replacement.</div>
+</div>
+</div>
+
+<div class="c"><div class="ct">📋 Elite Multi-Cycle Cows — Production Recovery</div>
+<div class="dt" style="overflow-x:auto;">
+<table class="dt">
+<tr><th>ID</th><th>Name</th><th>Cycles</th><th>Data Pts</th><th>Peak (Latest)</th><th>Current</th><th>DIM</th><th>Pregnant</th><th>Due Date</th><th>Recovery</th></tr>
+<tr style="background:#5a8c3a08"><td class="n">405</td><td>Ton Khao</td><td class="n">5</td><td class="n">50</td><td class="n">30.5 kg</td><td class="n">25.7 kg</td><td class="n">296</td><td><span class="bg bg-g">✓ YES</span></td><td>Oct 25, 2026</td><td><span class="bg bg-g">Excellent</span></td></tr>
+<tr style="background:#5a8c3a08"><td class="n">292</td><td>Man Bot</td><td class="n">5</td><td class="n">46</td><td class="n">38.2 kg</td><td class="n">29.8 kg</td><td class="n">293</td><td><span class="bg bg-g">✓ YES</span></td><td>Nov 20, 2026</td><td><span class="bg bg-g">Excellent</span></td></tr>
+<tr style="background:#5a8c3a08"><td class="n">397</td><td>Mochi</td><td class="n">5</td><td class="n">45</td><td class="n">35.5 kg</td><td class="n">30.4 kg</td><td class="n">352</td><td><span class="bg bg-g">✓ YES</span></td><td>Oct 26, 2026</td><td><span class="bg bg-g">Excellent</span></td></tr>
+<tr><td class="n">364</td><td>Pu Khai</td><td class="n">4</td><td class="n">54</td><td class="n">35.7 kg</td><td class="n">29.5 kg</td><td class="n">241</td><td><span class="bg bg-g">✓ YES</span></td><td>Nov 18, 2026</td><td><span class="bg bg-g">Excellent</span></td></tr>
+<tr><td class="n">357</td><td>Khai Tun</td><td class="n">4</td><td class="n">52</td><td class="n">17.9 kg</td><td class="n">13.3 kg</td><td class="n">113</td><td><span class="bg bg-g">✓ YES</span></td><td>Mar 14, 2027</td><td><span class="bg bg-w">Moderate</span></td></tr>
+<tr><td class="n">346</td><td>Khao Tu</td><td class="n">4</td><td class="n">51</td><td class="n">31.5 kg</td><td class="n">24.8 kg</td><td class="n">222</td><td><span class="bg bg-g">✓ YES</span></td><td>Mar 25, 2027</td><td><span class="bg bg-g">Excellent</span></td></tr>
+<tr><td class="n">382</td><td>Kiwi</td><td class="n">5</td><td class="n">44</td><td class="n">31.3 kg</td><td class="n">20.4 kg</td><td class="n">149</td><td><span class="bg bg-g">✓ YES</span></td><td>Feb 11, 2027</td><td><span class="bg bg-g">Good</span></td></tr>
+<tr><td class="n">372</td><td>Cha Khiao</td><td class="n">5</td><td class="n">40</td><td class="n">37.3 kg</td><td class="n">35.7 kg</td><td class="n">158</td><td><span class="bg bg-g">✓ YES</span></td><td>Feb 14, 2027</td><td><span class="bg bg-g">Outstanding</span></td></tr>
+<tr><td class="n">136</td><td>Intoneel</td><td class="n">4</td><td class="n">50</td><td class="n">26.7 kg</td><td class="n">19.8 kg</td><td class="n">177</td><td><span class="bg bg-g">✓ YES</span></td><td>Jan 17, 2027</td><td><span class="bg bg-g">Good</span></td></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ═══ PRODUCTION ═══ -->
+<div class="sec" id="s-prod">
+<div class="c"><div class="ct">📈 Production — Herd Lactation Overview</div>
+<div class="kg">
+<div class="k g"><div class="kl">Avg Milk/Cow</div><div class="kv">19.5<span class="u">kg</span></div></div>
+<div class="k g"><div class="kl">ECM/Day</div><div class="kv">2,861<span class="u">kg</span></div></div>
+<div class="k g"><div class="kl">Top Producer</div><div class="kv">38.2<span class="u">kg</span></div></div>
+<div class="k g"><div class="kl">Fat %</div><div class="kv">3.35</div></div>
+<div class="k g"><div class="kl">Protein %</div><div class="kv">3.48</div></div>
+<div class="k w"><div class="kl">Feed Eff</div><div class="kv">1.33</div></div>
+</div>
+</div>
+<div class="g2">
+<div class="c"><div class="ct">📊 All Featured Cows — Lactation Curves Overlay</div><div class="cw t"><canvas id="ch_allCows"></canvas></div></div>
+<div class="c"><div class="ct">📊 Production by Lactation Stage</div><div class="cw"><canvas id="ch_prodStage"></canvas></div>
+<div class="eb"><strong>💡 Insight:</strong> Top producers #292 (38.2 kg), #372 (37.3 kg), #397 (35.5 kg) are all multi-cycle cows with proven genetics. Mid-lactation cows like #357 (17.9 kg) may benefit from nutrition optimization.</div>
+</div>
+</div>
+</div>
+
+<!-- ═══ ECONOMICS ═══ -->
+<div class="sec" id="s-econ">
+<div class="c"><div class="ct">💰 Economics — IOFC Analysis</div>
+<div class="kg">
+<div class="k g"><div class="kl">Revenue/Day</div><div class="kv">64.4<span class="u">K฿</span></div></div>
+<div class="k w"><div class="kl">Feed Cost/Day</div><div class="kv">20.0<span class="u">K฿</span></div></div>
+<div class="k g"><div class="kl">IOFC Total/Day</div><div class="kv">44.4<span class="u">K฿</span></div></div>
+<div class="k g"><div class="kl">IOFC/Cow/Day</div><div class="kv">306<span class="u">฿</span></div></div>
+<div class="k g"><div class="kl">Net Profit/Day</div><div class="kv">19.3<span class="u">K฿</span></div></div>
+<div class="k g"><div class="kl">Monthly Profit</div><div class="kv">579<span class="u">K฿</span></div></div>
+</div>
+</div>
+<div class="g2">
+<div class="c"><div class="ct">📊 IOFC by Lactation Stage</div><div class="cw"><canvas id="ch_iofc"></canvas></div></div>
+<div class="c"><div class="ct">📈 Individual Cow Economic Contribution</div><div class="cw"><canvas id="ch_cowEcon"></canvas></div></div>
+</div>
+<div class="c"><div class="ct">💸 Economic Impact & Improvement Potential</div>
+<table class="dt">
+<tr><th>Problem</th><th>Current Loss</th><th>Target</th><th>Monthly Gain</th><th>Status</th></tr>
+<tr style="background:#c8924a08"><td><strong>Feed Efficiency (1.33→1.4)</strong></td><td class="n">5-8K฿/mo</td><td>FE >1.4</td><td class="n">5-8K฿</td><td><span class="bg bg-w">In Progress</span></td></tr>
+<tr style="background:#c8924a08"><td><strong>Mastitis (23.5% subclinical)</strong></td><td class="n">15-20K฿/mo</td><td>SCC <50K</td><td class="n">10-15K฿</td><td><span class="bg bg-w">Priority</span></td></tr>
+<tr style="background:#c8924a08"><td><strong>Ketosis (14.8%)</strong></td><td class="n">3-5K฿/mo</td><td><10%</td><td class="n">3-5K฿</td><td><span class="bg bg-w">Feed Adjustment</span></td></tr>
+<tr style="background:#5a8c3a08"><td><strong>Reproduction (Previously Critical)</strong></td><td class="n"><s>50K฿/mo</s></td><td>CR 20%+</td><td class="n"><strong>RESOLVED ✓</strong></td><td><span class="bg bg-g">54% Pregnant</span></td></tr>
+<tr style="font-weight:bold;background:#5a8c3a08"><td>TOTAL POTENTIAL</td><td class="n">23-33K฿/mo</td><td></td><td class="n">18-28K฿</td><td><span class="bg bg-g">Achievable</span></td></tr>
+</table>
+<div class="eb"><strong>💡 Revised Economic Outlook:</strong> With reproduction largely resolved (54% pregnant), remaining losses are from feed efficiency and mastitis — total 18-28K฿/month improvement potential. Previous estimate of 50K฿/month reproduction loss is now RESOLVED. Monthly profit target: 597-607K฿ (up from 579K฿).</div>
+</div>
+</div>
+
+<!-- ═══ REPRODUCTION ═══ -->
+<div class="sec" id="s-repro">
+<div class="c"><div class="ct">🔬 Reproduction — REAL Data Analysis</div>
+<div class="kg">
+<div class="k g"><div class="kl">Pregnant</div><div class="kv">68<span class="u">/125</span></div></div>
+<div class="k g"><div class="kl">Pregnancy Rate</div><div class="kv">54.4<span class="u">%</span></div></div>
+<div class="k g"><div class="kl">Mean SPC</div><div class="kv">1.8</div></div>
+<div class="k g"><div class="kl">Median Days Open</div><div class="kv">93<span class="u">d</span></div></div>
+<div class="k g"><div class="kl">Mean Days Open</div><div class="kv">114<span class="u">d</span></div></div>
+<div class="k g"><div class="kl">Due Sep-Dec '26</div><div class="kv">28</div></div>
+</div>
+<div class="eb"><strong>⚡ MAJOR CORRECTION:</strong> Real data shows Mean SPC = <strong>1.8</strong> (NOT 16 as previously estimated!). Median Days Open = <strong>93 days</strong> (target <120d ✓). 54% pregnancy rate is excellent. The reproduction system is functioning well — previous estimates were based on incomplete data from 5 cows only.</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📊 Days Open Distribution (67 Pregnant Cows)</div><div class="cw"><canvas id="ch_daysOpen"></canvas></div>
+<div class="eb"><strong>Benchmark:</strong> Target <120d (green zone). 44 of 67 cows (65.7%) conceived within 120 days — excellent. Only 7 cows >200 days.</div>
+</div>
+<div class="c"><div class="ct">📊 SPC Distribution (78 Cows with AI Data)</div><div class="cw"><canvas id="ch_spcDist"></canvas></div>
+<div class="eb"><strong>Benchmark:</strong> Target SPC <3.0. 52.6% conceived at 1st AI, 80.8% within 2 AIs — very good. Mean SPC 1.8 is within international standards.</div>
+</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📊 Pregnancy Status Distribution</div><div class="cw"><canvas id="ch_pregDist"></canvas></div></div>
+<div class="c"><div class="ct">📈 Expected Calving Timeline</div><div class="cw"><canvas id="ch_calvingTimeline"></canvas></div>
+<div class="eb"><strong>💡 Calving Wave:</strong> 28 cows due Sep-Dec 2026, 40 cows due Jan-Mar 2027. Prepare transition management NOW.</div>
+</div>
+</div>
+
+<div class="c"><div class="ct">📊 Reproduction Index by Cow (Featured Cows)</div><div class="cw t"><canvas id="ch_reproIdx"></canvas></div>
+<div class="eb"><strong>Repro Index (0-100):</strong> Combines HDR, CR, SPC, Days Open + pregnancy bonus. Green bars = pregnant (bonus +15). Dashed line = target 70. Cows #136, #142 scored 100 (conceived at 1st AI within 72 days!).</div>
+</div>
+
+<div class="c"><div class="ct">📋 Previously Flagged Cows — Status Correction</div>
+<table class="dt">
+<tr><th>Cow</th><th>Name</th><th>DIM</th><th>AI #</th><th>Days Open</th><th>SPC</th><th>Repro Idx</th><th>Previous</th><th>ACTUAL</th></tr>
+<tr style="background:#5a8c3a08"><td class="n">#136</td><td>Intoneel</td><td class="n">177</td><td class="n">1</td><td class="n">71d</td><td class="n">1</td><td class="n">100</td><td><span class="bg bg-g">✓ Good</span></td><td><span class="bg bg-g">⭐ EXCELLENT</span></td></tr>
+<tr style="background:#5a8c3a08"><td class="n">#142</td><td>Lamai</td><td class="n">120</td><td class="n">1</td><td class="n">72d</td><td class="n">1</td><td class="n">100</td><td><span class="bg bg-g">✓ Good</span></td><td><span class="bg bg-g">⭐ EXCELLENT</span></td></tr>
+<tr style="background:#5a8c3a08"><td class="n">#101</td><td>Pinmuk</td><td class="n">307</td><td class="n">2</td><td class="n">156d</td><td class="n">2</td><td class="n">77</td><td><span class="bg bg-w">⚠️ Fair</span></td><td><span class="bg bg-g">✓ GOOD (Pregnant)</span></td></tr>
+<tr style="background:#5a8c3a08"><td class="n">#121</td><td>Pang Hom</td><td class="n">322</td><td class="n">3</td><td class="n">191d</td><td class="n">3</td><td class="n">75</td><td><span class="bg bg-b">❌ Poor</span></td><td><span class="bg bg-g">✓ GOOD (Pregnant)</span></td></tr>
+<tr style="background:#c8924a08"><td class="n">#153</td><td>Benja Mas</td><td class="n">439</td><td class="n">4</td><td class="n">266d</td><td class="n">4</td><td class="n">60</td><td><span class="bg bg-b">🔴 CULL</span></td><td><span class="bg bg-w">⚠️ Pregnant (DO high)</span></td></tr>
+</table>
+<div class="ib"><strong>⚠️ KEY CORRECTION:</strong> Previous SPC estimate of 16 was based on counting ALL AI records including historical data across multiple lactations. Real SPC (current lactation only) = 1.8 average. Cow #153's SPC this cycle = 4 (not 8), and she IS pregnant.</div>
+</div>
+</div>
+
+<!-- ═══ MILK QUALITY ═══ -->
+<div class="sec" id="s-quality">
+<div class="c"><div class="ct">🧪 Milk Quality — REAL TDRC Lab Data (3 Months: May-Jul 2026)</div>
+<div class="kg">
+<div class="k g"><div class="kl">Bulk Tank SCC</div><div class="kv">54<span class="u">K (Jul)</span></div></div>
+<div class="k g"><div class="kl">SCC Trend</div><div class="kv">94→68→54</div></div>
+<div class="k g"><div class="kl">Median SCC</div><div class="kv">24<span class="u">(Jul)</span></div></div>
+<div class="k g"><div class="kl">Fat %</div><div class="kv">3.35</div></div>
+<div class="k g"><div class="kl">Protein %</div><div class="kv">3.48</div></div>
+<div class="k g"><div class="kl">F/P Ratio (BT)</div><div class="kv">0.96</div></div>
+<div class="k b"><div class="kl">F/P <1.0 (Acidosis)</div><div class="kv">62.5<span class="u">%</span></div></div>
+<div class="k g"><div class="kl">SCC <200 (Jul)</div><div class="kv">93.3<span class="u">%</span></div></div>
+</div>
+<div class="eb"><strong>⚡ EXCELLENT NEWS:</strong> Individual SCC median has dropped from 33→29→24 over 3 months. 93.3% of cows are below SCC 200K in July. Bulk tank SCC trending strongly down: 94→68→54. Udder health is IMPROVING significantly.</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📊 Individual SCC Distribution (3 Months — REAL DATA)</div><div class="cw t"><canvas id="ch_sccDist3m"></canvas></div>
+<div class="eb"><strong>💡 Trend:</strong> More cows moving into the <50 SCC zone each month (69→61→71). High-SCC cows (>200) declining: 13→7→7. Mastitis control is working.</div>
+</div>
+<div class="c"><div class="ct">📊 F/P Ratio Distribution (July — 104 Cows)</div><div class="cw"><canvas id="ch_fpDist"></canvas></div>
+<div class="eb"><strong>F/P Ratio (Corrected):</strong> <1.0 = Acidosis/SARA risk (62.5% — HIGH!) | 1.0-1.4 = Normal range | >1.4 = Ketosis risk (0%). <strong>⚠️ 62.5% of cows have F/P <1.0</strong> indicating possible subclinical rumen acidosis (SARA). This warrants forage quality review and TMR particle size assessment.</div>
+</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📈 Bulk Tank Quality Trend (TDRC Lab)</div><div class="cw"><canvas id="ch_btTrend"></canvas></div></div>
+<div class="c"><div class="ct">📊 Individual SCC vs F/P Ratio (Jul — Risk Scatter)</div><div class="cw"><canvas id="ch_sccFpScatter"></canvas></div>
+<div class="eb"><strong>💡 Risk Zones:</strong> Top-right = High SCC + High F/P (mastitis + energy deficit — CRITICAL). Bottom-left = Low SCC + Normal F/P (healthy). Watch cows #385 (SCC:515, F/P:1.3), #218 (SCC:315, F/P:1.39).</div>
+</div>
+</div>
+
+<div class="c"><div class="ct">📋 Individual Cow Quality — Top Risk & Best Performers</div>
+<p style="font-size:9px;color:var(--muted);margin-bottom:4px;">Select view: <button class="cow-btn sel" onclick="showQTable('risk')">🔴 High Risk</button> <button class="cow-btn" onclick="showQTable('best')">🟢 Best Quality</button></p>
+<div id="qTableWrap">
+<table class="dt" id="qTable">
+<tr><th>ID</th><th>Name</th><th>SCC May</th><th>SCC Jun</th><th>SCC Jul</th><th>Trend</th><th>Fat%</th><th>Prot%</th><th>F/P</th><th>Risk</th></tr>
+</table>
+</div>
+</div>
+</div>
+
+<!-- ═══ UDDER HEALTH ═══ -->
+<div class="sec" id="s-udder">
+<div class="c"><div class="ct">🩺 Udder Health — REAL Individual SCC Data (TDRC Lab)</div>
+<div class="kg">
+<div class="k g"><div class="kl">Median SCC (Jul)</div><div class="kv">24<span class="u">K</span></div></div>
+<div class="k g"><div class="kl">Mean SCC (Jul)</div><div class="kv">56<span class="u">K</span></div></div>
+<div class="k g"><div class="kl">SCC <200K</div><div class="kv">93.3<span class="u">%</span></div></div>
+<div class="k g"><div class="kl">SCC <100K</div><div class="kv">85.6<span class="u">%</span></div></div>
+<div class="k w"><div class="kl">SCC >200K</div><div class="kv">7<span class="u">cows</span></div></div>
+<div class="k g"><div class="kl">Trend</div><div class="kv">↓ IMPROVING</div></div>
+</div>
+<div class="eb"><strong>⚡ MAJOR CORRECTION vs. v7.1/v7.2:</strong> Previous estimates showed SCC Median=68K, Subclinical=23.5%. REAL TDRC data shows Median SCC=<strong>24K</strong> (far better!) and only <strong>6.7% above 200K</strong>. Udder health is MUCH BETTER than previously estimated.</div>
+</div>
+<div class="g2">
+<div class="c"><div class="ct">📊 SCC Trend — Real Data (May→Jun→Jul)</div><div class="cw"><canvas id="ch_scc"></canvas></div></div>
+<div class="c"><div class="ct">📊 SCC Risk Stratification (Jul — 104 Cows)</div><div class="cw"><canvas id="ch_mastitis"></canvas></div></div>
+</div>
+<div class="c"><div class="ct">🔴 High-SCC Cows Requiring Attention (SCC >100K in July)</div>
+<table class="dt">
+<tr><th>ID</th><th>Name</th><th>SCC May</th><th>SCC Jun</th><th>SCC Jul</th><th>Trend</th><th>Action</th></tr>
+<tr style="background:#b85c5208"><td class="n">385</td><td>Kaek Som</td><td class="n">134</td><td class="n">110</td><td class="n">515</td><td><span class="bg bg-b">↑↑ SPIKE</span></td><td>URGENT: Culture & treat, check for clinical mastitis</td></tr>
+<tr style="background:#b85c5208"><td class="n">218</td><td>Duang Jan</td><td class="n">108</td><td class="n">625</td><td class="n">315</td><td><span class="bg bg-w">↓ Improving</span></td><td>Continue treatment, F/P 1.39 = energy deficit too</td></tr>
+<tr style="background:#c8924a08"><td class="n">353</td><td>Krachieab</td><td class="n">509</td><td class="n">132</td><td class="n">225</td><td><span class="bg bg-w">↑ Rebounding</span></td><td>Monitor closely, was improving then relapsed</td></tr>
+<tr style="background:#c8924a08"><td class="n">191</td><td>Khao Tok</td><td class="n">231</td><td class="n">207</td><td class="n">216</td><td><span class="bg bg-b">→ Chronic</span></td><td>Persistent high SCC — culture, consider dry-off therapy</td></tr>
+<tr style="background:#c8924a08"><td class="n">350</td><td>Sardine</td><td class="n">160</td><td class="n">184</td><td class="n">138</td><td><span class="bg bg-g">↓ Improving</span></td><td>Continue current protocol</td></tr>
+<tr style="background:#c8924a08"><td class="n">380</td><td>Moo Wan</td><td class="n">141</td><td class="n">96</td><td class="n">117</td><td><span class="bg bg-w">↑ Slight</span></td><td>Monitor, borderline subclinical</td></tr>
+<tr style="background:#c8924a08"><td class="n">388</td><td>Nan Nam</td><td class="n">139</td><td class="n">196</td><td class="n">103</td><td><span class="bg bg-g">↓ Improving</span></td><td>Good response to treatment</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ═══ FEED ═══ -->
+<div class="sec" id="s-feed">
+<div class="c"><div class="ct">🌾 Feed Management — Root Cause Analysis: Why 62.5% Acidosis?</div>
+<div class="kg">
+<div class="k b"><div class="kl">F/P <1.0 (Acidosis)</div><div class="kv">62.5<span class="u">%</span></div></div>
+<div class="k w"><div class="kl">DMI Pen1 (Hi)</div><div class="kv">19.4<span class="u">kg</span></div></div>
+<div class="k w"><div class="kl">DMI Pen2 (Med)</div><div class="kv">17.3<span class="u">kg</span></div></div>
+<div class="k b"><div class="kl">DMI Pen3 (Low)</div><div class="kv">8.1<span class="u">kg</span></div></div>
+<div class="k w"><div class="kl">DMI Pen4 (Fresh)</div><div class="kv">17.3<span class="u">kg</span></div></div>
+<div class="k b"><div class="kl">Bottom Pan (Jul)</div><div class="kv">13.6<span class="u">%</span></div></div>
+</div>
+<div class="ib"><strong>🔴 KEY FINDING:</strong> F/P <1.0 is consistently high across ALL pens and ALL lactation stages (58-80%). This is NOT a pen-specific problem — it's a <strong>HERD-WIDE TMR formulation issue</strong>. Penn State sieve shows Bottom Pan at 13.6% (target 30-40%) and Lower at 39.6% — particles are too fine, promoting rapid rumen fermentation and acidosis.</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📊 F/P <1.0 (Acidosis %) by Lactation Stage</div><div class="cw"><canvas id="ch_fpByStage"></canvas></div>
+<div class="eb"><strong>💡 Analysis:</strong> Acidosis prevalence is 58-80% across ALL stages. Early lactation (80%) is worst — these cows have lowest rumen buffering capacity post-calving. But even late-lactation cows show 57-63% acidosis. This confirms a <strong>systemic TMR issue</strong>, not a stage-specific problem.</div>
+</div>
+<div class="c"><div class="ct">📊 F/P <1.0 (Acidosis %) by Pen</div><div class="cw"><canvas id="ch_fpByPen"></canvas></div>
+<div class="eb"><strong>💡 Analysis:</strong> All pens show 40-71% acidosis. Pen 2 (Med Milk) highest at 70.6%. Dry cows (Pen D) also 65.2% — unexpected and concerning. Even Pen 1 (High Milk) at 40% is above acceptable. <strong>Root cause is in TMR mixing/formulation across all pens.</strong></div>
+</div>
+</div>
+
+<div class="g2">
+<div class="c"><div class="ct">📊 Penn State Sieve — TMR Particle Size (Jul 2026)</div><div class="cw"><canvas id="ch_sieve"></canvas></div>
+<div class="eb"><strong>🔴 CRITICAL:</strong> Bottom Pan 13.6% (target 30-40%) = too few fine particles. But Lower 39.6% (target 10-20%) = excessive medium-fine particles. Upper 1.4% (target 2-8%) = almost no long fiber. <strong>TMR is over-processed</strong> — particles too uniform in middle size, lacking both coarse fiber (for cud chewing) and proper fine particles.</div>
+</div>
+<div class="c"><div class="ct">📊 DMI & Feed Efficiency by Pen</div><div class="cw"><canvas id="ch_dmiPen"></canvas></div>
+<div class="eb"><strong>💡 Pen 3 (Low Milk) Alert:</strong> DMI only 8.1 kg (1.38% BW) — critically low! Target is 2.5-3.0% BW. These cows are severely underfed. Pen 1 DMI 19.4 kg (3.48% BW) is adequate but below optimal. Pen 4 (Fresh) at 3.52% BW is good.</div>
+</div>
+</div>
+
+<div class="c"><div class="ct">📋 Feed Sensitivity Analysis — Per Pen Comparison</div>
+<table class="dt">
+<tr><th>Parameter</th><th>Pen 1 (High)</th><th>Pen 2 (Med)</th><th>Pen 3 (Low)</th><th>Pen 4 (Fresh)</th><th>Target</th><th>Issue?</th></tr>
+<tr><td>Cows (#)</td><td class="n">45</td><td class="n">45</td><td class="n">45</td><td class="n">25</td><td>-</td><td></td></tr>
+<tr><td>Body Weight (kg)</td><td class="n">556</td><td class="n">578</td><td class="n">582</td><td class="n">493</td><td>-</td><td></td></tr>
+<tr><td>DMI (kg/d)</td><td class="n">19.4</td><td class="n">17.3</td><td class="n"><strong style="color:#b85c52">8.1</strong></td><td class="n">17.3</td><td>21-23</td><td><span class="bg bg-b">Pen3 LOW!</span></td></tr>
+<tr><td>DMI %BW</td><td class="n">3.48%</td><td class="n">3.0%</td><td class="n"><strong style="color:#b85c52">1.38%</strong></td><td class="n">3.52%</td><td>3.0-3.5%</td><td><span class="bg bg-b">Pen3 CRITICAL</span></td></tr>
+<tr><td>CP %</td><td class="n">13.6</td><td class="n">13.6</td><td class="n">15.1</td><td class="n">13.6</td><td>14-16%</td><td><span class="bg bg-w">P1,2,4 Low</span></td></tr>
+<tr><td>NDF %</td><td class="n">50.2</td><td class="n">50.2</td><td class="n">54.5</td><td class="n">50.2</td><td>28-33%</td><td><span class="bg bg-b">ALL HIGH!</span></td></tr>
+<tr><td>TDN %</td><td class="n">81.1</td><td class="n">81.1</td><td class="n">77.3</td><td class="n">81.1</td><td>72-75%</td><td><span class="bg bg-g">OK</span></td></tr>
+<tr><td>Target Milk (kg)</td><td class="n">25</td><td class="n">20</td><td class="n">15</td><td class="n">25</td><td>-</td><td></td></tr>
+<tr><td>Feed Efficiency</td><td class="n">1.29</td><td class="n">1.15</td><td class="n">1.86</td><td class="n">1.44</td><td>>1.4</td><td><span class="bg bg-w">P1,P2 Low</span></td></tr>
+<tr><td>Protein Feed (g)</td><td class="n">2,634</td><td class="n">2,357</td><td class="n">1,215</td><td class="n">2,357</td><td>-</td><td></td></tr>
+<tr><td>TDN Feed (kg)</td><td class="n">15.7</td><td class="n">14.1</td><td class="n">6.2</td><td class="n">14.1</td><td>-</td><td></td></tr>
+<tr><td><strong>F/P Acidosis %</strong></td><td class="n">40%</td><td class="n"><strong style="color:#b85c52">71%</strong></td><td class="n">58%</td><td class="n">67%</td><td><5%</td><td><span class="bg bg-b">ALL HIGH</span></td></tr>
+</table>
+</div>
+
+<div class="c"><div class="ct">📊 Penn State Sieve Trend (2025-2026) — TMR High Milk</div><div class="cw t"><canvas id="ch_sieveTrend"></canvas></div>
+<div class="eb"><strong>💡 Trend Analysis:</strong> Upper sieve (long fiber) has been declining from 15% (Jan 2025) to 1.4% (Jul 2026). Meanwhile Lower sieve (medium particles) spiked from 10% to 39.6%. This means TMR is getting progressively more processed/ground over time — directly correlating with increasing acidosis risk.</div>
+</div>
+
+<div class="c"><div class="ct">💡 Expert Diagnosis — Why 62.5% Acidosis?</div>
+<div class="ib" style="font-size:10px;">
+<strong>🔬 ROOT CAUSE ANALYSIS:</strong><br/><br/>
+<strong>1. TMR Particle Size Problem (Primary Cause)</strong><br/>
+Penn State sieve shows Upper (19mm) at only 1.4% (target 2-8%). This means virtually NO long fiber particles for cud chewing. Without adequate physically effective fiber (peNDF), rumen buffering via saliva is severely reduced → pH drops → SARA.<br/><br/>
+<strong>2. NDF is High (50.2%) but peNDF is Low</strong><br/>
+Having 50% NDF does NOT prevent acidosis if the fiber is too finely ground. The NDF needs to be in long particle form to stimulate chewing. Current TMR has high NDF from ground forage → provides chemical fiber but NOT physical fiber → no buffering effect.<br/><br/>
+<strong>3. Pen 3 (Low Milk) Severely Underfed</strong><br/>
+DMI only 8.1 kg (1.38% BW) — these cows are eating less than half the expected amount. At such low intake, any concentrate in the diet represents a higher proportion → more acid production per unit of rumen contents → acidosis.<br/><br/>
+<strong>4. Trend is Worsening</strong><br/>
+Upper sieve declining from 15% → 1.4% over 18 months means the farm has been grinding TMR finer and finer. This needs to be reversed.<br/><br/>
+
+<strong>✅ RECOMMENDED INTERVENTIONS:</strong><br/>
+<strong>IMMEDIATE (Week 1):</strong><br/>
+• Adjust TMR mixing time — REDUCE by 2-3 minutes (currently over-mixing)<br/>
+• Add long-stem hay (5-10% of TMR as whole/chopped hay, NOT ground)<br/>
+• Add sodium bicarbonate buffer: 150-200 g/cow/day<br/><br/>
+<strong>WEEK 2-4:</strong><br/>
+• Target Upper sieve ≥5% (add 1-2 kg long hay per cow per day)<br/>
+• Pen 3: INCREASE total feed offered — current intake critically low<br/>
+• Re-run Penn State sieve weekly to verify improvement<br/><br/>
+<strong>EXPECTED RESULTS (4-6 weeks):</strong><br/>
+• F/P ratio should shift from <1.0 to 1.0-1.2 range<br/>
+• Milk fat % should increase (currently 3.35 → target 3.5-3.8)<br/>
+• DMI may increase as rumen health improves<br/>
+• Fewer off-feed events and displaced abomasum risk
+</div>
+</div>
+</div>
+
+<!-- ═══ ACTION PLAN ═══ -->
+<div class="sec" id="s-action">
+<div class="c"><div class="ct">🎯 REVISED Action Plan (Post-Pregnancy Discovery)</div>
+<div class="pb cr"><strong style="color:#b85c52;">🔴 WEEK 1 — IMMEDIATE (Revised)</strong><br/>
+<strong>1. ❌ CANCEL Cow #153 culling</strong> — She is PREGNANT (due Nov 11, 2026)<br/>
+<strong>2. Transition cow preparation</strong> — 28 cows due Sep-Dec 2026; prepare calving pens, transition feed<br/>
+<strong>3. Metabolic screening</strong> — BHBA testing for transition cows; propylene glycol protocol ready<br/>
+<strong>4. Mastitis control blitz</strong> — Identify 18 subclinical cows; begin treatment protocol
+</div>
+<div class="pb hi"><strong style="color:#c8924a;">🟠 WEEK 2-4 — PREPARATION FOR CALVING WAVE</strong><br/>
+<strong>1. Transition cow protocol</strong> — 28 cows calving in 3-5 months; stagger dry-off dates<br/>
+<strong>2. Feed optimization</strong> — DMI 21.5→23 kg target; forage quality audit<br/>
+<strong>3. Fresh cow monitoring plan</strong> — Prepare BHBA testing kits; ketosis prevention protocol<br/>
+<strong>4. Replacement heifer readiness</strong> — Prepare pen space for 68 incoming calvings
+</div>
+<div class="pb hi"><strong style="color:#c8924a;">🟠 MONTH 2-6 — CALVING WAVE MANAGEMENT</strong><br/>
+<strong>Phase 1 (Sep-Dec 2026):</strong> 28 calvings — manage transition carefully, prevent ketosis<br/>
+<strong>Phase 2 (Jan-Mar 2027):</strong> 40 calvings — peak management load; ensure adequate staffing<br/>
+<strong>Expected outcome:</strong> 68 fresh cows entering production → daily milk increase 15-25%<br/>
+<strong>Revenue projection:</strong> From 64.4K฿/day → potentially 74-80K฿/day (+15-25%)
+</div>
+</div>
+
+<div class="c"><div class="ct">📊 Expected Financial Impact Timeline</div>
+<table class="dt">
+<tr><th>Timeline</th><th>Event</th><th>Impact</th><th>Monthly Profit</th></tr>
+<tr style="background:#c8924a08"><td>Now</td><td>Current state (125 milking, 68 pregnant)</td><td>Baseline</td><td class="n">579K฿</td></tr>
+<tr style="background:#c8924a08"><td>Week 2-4</td><td>Feed + mastitis interventions</td><td>+18-28K฿</td><td class="n">597-607K฿</td></tr>
+<tr style="background:#5a8c3a08"><td>Sep-Dec 2026</td><td>28 calvings → fresh cows enter</td><td>+50-80K฿</td><td class="n">650-690K฿</td></tr>
+<tr style="background:#5a8c3a08"><td>Jan-Mar 2027</td><td>40 more calvings → peak production</td><td>+100-150K฿</td><td class="n">700-730K฿</td></tr>
+<tr style="font-weight:bold;background:#5a8c3a15"><td colspan="3">PROJECTED MONTHLY PROFIT (Mid-2027)</td><td class="n"><strong>700-730K฿ (+21-26%)</strong></td></tr>
+</table>
+</div>
+</div>
+
+</div>
+
+<div class="ft">
+<strong>🐄 FARM PRATEUNG v7.3 — Real Data Analytics Dashboard</strong><br/>
+125 Active | 68 Pregnant | 104 TDRC Quality Tested | 263 Multi-Cycle | Real Milk Data Jan 2025–Jul 2026<br/>
+⚡ TDRC Lab Data: Median SCC 24K (↓ from 33), 93.3% <200K | Bulk Tank SCC 94→68→54 (IMPROVING) | 68 cows with 3-month quality trends
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// REAL DATA FROM EXCEL
+// ═══════════════════════════════════════════════════════════
+const DL = ['J12','J26','F8','F23','M12','M25','A8','My4','My25','Jn7','Jn22','Jl11','Jl27','A9','A24','S6','S21','O11','N12','N24','D21','Ja4','Ja25','F8','F22','M15','Ap13','Ap26','My4','Jn18','Jl19'];
+
+const COWS = {
+  405:{id:405,name:'Ton Khao',dim:296,preg:'YES',due:'Oct 25, 2026',parity:1,ai:'Jan 18, 2026',cycles:5,
+    milk:[26.2,23.0,25.0,23.3,23.8,24.8,24.9,23.5,23.7,22.8,22.6,22.3,22.1,21.4,null,null,null,30.5,29.9,22.7,26.9,27.3,27.6,26.8,24.8,26.1,25.3,25.4,25.7,null,null]},
+  292:{id:292,name:'Man Bot',dim:293,preg:'YES',due:'Nov 20, 2026',parity:5,ai:'Feb 13, 2026',cycles:5,
+    milk:[null,null,null,null,33.2,33.7,33.6,34.3,34.1,32.1,30.7,30.3,28.5,26.0,25.0,23.2,21.8,19.2,18.3,15.2,10.2,8.7,null,null,null,null,31.2,34.7,38.2,34.1,29.8]},
+  397:{id:397,name:'Mochi',dim:352,preg:'YES',due:'Oct 26, 2026',parity:3,ai:'Jan 19, 2026',cycles:5,
+    milk:[null,null,29.4,32.1,33.3,33.2,33.5,31.9,32.1,31.9,29.1,29.5,30.9,24.9,26.1,23.0,23.5,27.0,22.2,18.6,null,null,null,28.2,28.8,34.7,35.5,33.6,34.3,33.4,30.4]},
+  382:{id:382,name:'Kiwi',dim:149,preg:'YES',due:'Feb 11, 2027',parity:3,ai:'May 7, 2026',cycles:5,
+    milk:[null,null,null,null,31.3,26.8,25.1,23.9,22.9,21.5,21.6,20.0,21.0,19.8,19.5,17.5,15.4,14.4,9.0,6.5,null,null,null,30.6,16.8,25.4,27.1,25.3,21.1,21.3,20.4]},
+  372:{id:372,name:'Cha Khiao',dim:158,preg:'YES',due:'Feb 14, 2027',parity:3,ai:'May 10, 2026',cycles:5,
+    milk:[31.9,24.4,34.4,37.3,36.2,35.6,32.3,28.7,29.9,28.4,26.2,23.7,21.5,11.5,18.4,15.7,null,null,null,null,null,null,null,null,null,null,null,null,null,33.3,35.7]},
+  364:{id:364,name:'Pu Khai',dim:241,preg:'YES',due:'Nov 18, 2026',parity:2,ai:'Feb 11, 2026',cycles:4,
+    milk:[30.4,31.8,32.0,28.1,30.6,30.9,30.2,29.3,27.6,28.0,26.7,27.7,25.9,25.8,20.3,23.4,24.0,21.2,null,null,null,null,31.2,35.1,34.7,35.7,35.4,33.1,31.8,30.9,29.5]},
+  357:{id:357,name:'Khai Tun',dim:113,preg:'YES',due:'Mar 14, 2027',parity:2,ai:'Jun 7, 2026',cycles:4,
+    milk:[15.9,15.1,14.2,16.1,14.7,15.2,15.9,15.2,12.9,14.5,13.5,13.9,13.0,8.6,10.8,7.5,null,null,null,12.7,17.9,17.2,17.5,16.1,13.2,13.9,15.6,13.7,15.7,14.0,13.3]},
+  346:{id:346,name:'Khao Tu',dim:222,preg:'YES',due:'Mar 25, 2027',parity:2,ai:'Jun 18, 2026',cycles:4,
+    milk:[30.5,27.9,27.6,27.1,26.2,25.3,20.8,22.1,22.3,21.2,20.4,22.6,22.9,19.3,18.4,null,null,null,27.0,29.5,29.6,30.5,29.6,31.5,30.1,29.6,25.3,26.1,25.5,25.2,24.8]},
+  136:{id:136,name:'Intoneel',dim:177,preg:'YES',due:'Jan 17, 2027',parity:4,ai:'Apr 12, 2026',cycles:4,
+    milk:[22.9,22.2,21.9,20.6,21.9,20.4,20.8,19.7,17.7,16.6,16.4,15.0,13.4,12.6,10.5,8.6,null,null,null,23.4,26.7,26.0,25.1,25.2,24.8,23.6,20.2,20.9,19.8,null,null]},
+  142:{id:142,name:'Lamai',dim:120,preg:'YES',due:'Mar 16, 2027',parity:5,ai:'Jun 9, 2026',cycles:1,
+    milk:[18.1,17.9,16.1,16.6,18.0,17.2,16.2,15.9,14.1,15.3,15.7,14.4,14.3,13.5,12.1,8.3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},
+  121:{id:121,name:'Pang Hom',dim:322,preg:'YES',due:'Dec 23, 2026',parity:5,ai:'Mar 18, 2026',cycles:2,
+    milk:[22.7,22.5,19.0,19.8,19.3,18.0,17.2,15.1,12.9,13.3,14.2,10.8,10.6,9.8,8.6,8.0,null,null,null,null,null,null,null,17.0,30.4,33.9,34.0,34.5,33.2,28.2,28.8]},
+  101:{id:101,name:'Pinmuk',dim:307,preg:'YES',due:'Dec 3, 2026',parity:5,ai:'Feb 26, 2026',cycles:2,
+    milk:[14.2,12.2,10.3,9.8,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,28.8,27.4,25.1,24.1,25.1,24.2,21.0,18.6,18.7,14.4,15.0,10.2]},
+  153:{id:153,name:'Benja Mas',dim:439,preg:'YES',due:'Nov 11, 2026',parity:4,ai:'Feb 4, 2026',cycles:2,
+    milk:[13.1,12.8,null,null,null,null,null,18.1,23.6,22.3,23.5,23.7,24.3,22.6,23.2,23.6,21.7,20.8,18.9,19.4,18.5,19.3,18.7,17.6,18.0,9.7,12.3,null,null,null,null]}
+};
+
+const COW_ORDER = [405,292,397,382,372,364,357,346,136,142,121,101,153];
+const COLORS = ['#D48883','#5a8c3a','#c8924a','#7A3D2E','#4a7c9e','#9ab096','#b85c52','#AA7C64','#6a8a6a','#c09c82','#8b6969','#558855','#996633'];
+
+// 305ME data per cow per cycle
+const ME305 = {
+  405:{cycles:[{n:1,me:2135},{n:2,me:4217},{n:3,me:6680},{n:4,me:7381},{n:5,me:8108}]},
+  292:{cycles:[{n:1,me:3462},{n:2,me:5185},{n:3,me:7018},{n:4,me:7762},{n:5,me:10248}]},
+  397:{cycles:[{n:1,me:4490},{n:2,me:6134},{n:3,me:5032},{n:4,me:8679},{n:5,me:9871}]},
+  382:{cycles:[{n:1,me:2958},{n:2,me:4202},{n:3,me:6430},{n:4,me:6028},{n:5,me:7168}]},
+  372:{cycles:[{n:1,me:1464},{n:2,me:4829},{n:3,me:5604},{n:4,me:8313},{n:5,me:10522}]},
+  364:{cycles:[{n:1,me:5083},{n:2,me:5325},{n:3,me:8491},{n:4,me:10079}]},
+  357:{cycles:[{n:1,me:4244},{n:2,me:5028},{n:3,me:4429},{n:4,me:4595}]},
+  346:{cycles:[{n:1,me:4252},{n:2,me:6022},{n:3,me:7370},{n:4,me:8547}]},
+  136:{cycles:[{n:1,me:4255},{n:2,me:4755},{n:3,me:5802},{n:4,me:7189}]},
+  142:{cycles:[{n:1,me:4650},{n:2,me:5399}]},
+  121:{cycles:[{n:1,me:3386},{n:2,me:6095},{n:3,me:5590},{n:4,me:9150}]},
+  101:{cycles:[{n:1,me:4527},{n:2,me:5457},{n:3,me:6420}]},
+  153:{cycles:[{n:1,me:4188},{n:2,me:5055},{n:3,me:6097}]},
+};
+
+// Chart.js plugin: show % on doughnut slices
+const pctPlugin = {
+  id:'pctLabels',
+  afterDatasetsDraw(chart){
+    if(chart.config.type!=='doughnut')return;
+    const{ctx}=chart;
+    const ds=chart.data.datasets[0];
+    const total=ds.data.reduce((a,b)=>a+b,0);
+    if(!total)return;
+    chart.getDatasetMeta(0).data.forEach((arc,i)=>{
+      const pct=((ds.data[i]/total)*100).toFixed(1)+'%';
+      const{x,y}=arc.tooltipPosition();
+      ctx.save();ctx.fillStyle='#3D2B1F';ctx.font="bold 10px 'Kanit'";ctx.textAlign='center';ctx.textBaseline='middle';
+      if(ds.data[i]/total>0.04) ctx.fillText(pct,x,y);
+      ctx.restore();
+    });
+  }
+};
+Chart.register(pctPlugin);
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+const TABS=[['overview','📊 Overview'],['cows','🐄 Individual Cows'],['multi','🔄 Multi-Cycle'],['prod','📈 Production'],['econ','💰 Economics'],['repro','🔬 Reproduction'],['quality','🧪 Milk Quality'],['udder','🩺 Udder Health'],['feed','🌾 Feed'],['action','🎯 Action Plan']];
+
+function initNav(){const n=document.getElementById('nav');TABS.forEach(([id,nm],i)=>{const b=document.createElement('button');b.className='nb'+(i===0?' a':'');b.textContent=nm;b.onclick=()=>{document.querySelectorAll('.sec').forEach(s=>s.classList.remove('a'));document.getElementById('s-'+id).classList.add('a');document.querySelectorAll('.nb').forEach(x=>x.classList.remove('a'));b.classList.add('a');window.scrollTo({top:68,behavior:'smooth'});setTimeout(drawCharts,200);};n.appendChild(b);});}
+
+// ═══════════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════════
+const CH={};
+function mc(id,cfg){if(CH[id])CH[id].destroy();const el=document.getElementById(id);if(!el)return;cfg.options=cfg.options||{};cfg.options.responsive=true;cfg.options.maintainAspectRatio=false;Chart.defaults.color='#AA7C64';Chart.defaults.font.family="'Sarabun','Kanit'";Chart.defaults.font.size=10;CH[id]=new Chart(el,cfg);}
+
+function drawCharts(){
+  // RADAR
+  mc('ch_radar',{type:'radar',data:{labels:['Reproduction','Production','Economics','Feed','Milk Quality','Udder Health'],datasets:[{label:'Score (Real Data)',data:[82,75,65,55,72,78],borderColor:'#D48883',backgroundColor:'rgba(212,136,131,.12)',borderWidth:2,fill:true},{label:'Previous (Estimated)',data:[28,75,60,55,75,60],borderColor:'#AA7C64',backgroundColor:'rgba(170,124,100,.05)',borderWidth:1,borderDash:[4,3],fill:false}]},options:{scales:{r:{max:100,ticks:{stepSize:25,font:{size:8}}}},plugins:{legend:{display:true,labels:{font:{size:8}}}}}});
+
+  // DIM Distribution with benchmark
+  mc('ch_dimDist',{type:'bar',data:{labels:['0-60d','61-120d','121-200d','201-305d','306+d'],datasets:[
+    {label:'Actual Cows',data:[11,24,31,43,16],backgroundColor:['#b85c52','#c8924a','#EFD9BD','#5a8c3a','#7A3D2E']},
+    {label:'Ideal Distribution',data:[15,25,35,30,20],backgroundColor:'rgba(74,124,158,.15)',borderColor:'#4a7c9e',borderWidth:2,borderDash:[4,3]}
+  ]},options:{plugins:{legend:{display:true,labels:{font:{size:9}}}},scales:{y:{beginAtZero:true}}}});
+
+  // ALL COWS overlay
+  const allDS=COW_ORDER.slice(0,8).map((id,i)=>{const c=COWS[id];return{label:'#'+id+' '+c.name,data:c.milk,borderColor:COLORS[i],fill:false,tension:.3,borderWidth:1.5,pointRadius:1};});
+  mc('ch_allCows',{type:'line',data:{labels:DL,datasets:allDS},options:{scales:{y:{min:0,max:42}},plugins:{legend:{display:true,labels:{font:{size:8},boxWidth:8,padding:4}}}}});
+
+  // Multi-cycle comparison (top 4)
+  const multiDS=[292,397,364,346].map((id,i)=>{const c=COWS[id];return{label:'#'+id+' '+c.name+' ('+c.cycles+'cyc)',data:c.milk,borderColor:COLORS[i],fill:false,tension:.3,borderWidth:2,pointRadius:1.5};});
+  mc('ch_multiCycle',{type:'line',data:{labels:DL,datasets:multiDS},options:{scales:{y:{min:0,max:42}},plugins:{legend:{display:true,labels:{font:{size:8},boxWidth:8}}}}});
+
+  // Cycle distribution
+  mc('ch_cycleDist',{type:'doughnut',data:{labels:['2 cycles: 122','3 cycles: 84','4 cycles: 49','5 cycles: 6'],datasets:[{data:[122,84,49,6],backgroundColor:['#EFD9BD','#c8924a','#5a8c3a','#D48883']}]},options:{plugins:{legend:{display:true,labels:{font:{size:9},padding:6}}}}});
+
+  // Production by stage
+  mc('ch_prodStage',{type:'bar',data:{labels:['Trans (0-60)','Early (61-120)','Mid (121-200)','Late (201-305)','V.Late (306+)'],datasets:[{label:'Avg kg/cow/day',data:[15,22,24,20,16],backgroundColor:['#b85c52','#c8924a','#5a8c3a','#EFD9BD','#7A3D2E']}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+  // IOFC by stage with benchmark
+  mc('ch_iofc',{type:'bar',data:{labels:['Transition','Early','Mid','Late'],datasets:[
+    {label:'Revenue (฿)',data:[337,495,540,450],backgroundColor:'#5a8c3a'},
+    {label:'Feed Cost (฿)',data:[145,140,137,135],backgroundColor:'#b85c52'},
+    {label:'IOFC (฿)',data:[192,355,403,315],backgroundColor:'#c8924a'},
+    {label:'IOFC Benchmark (350฿)',data:[350,350,350,350],type:'line',borderColor:'#4a7c9e',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{plugins:{legend:{display:true,labels:{font:{size:8}}}},scales:{y:{beginAtZero:true}}}});
+
+  // Cow economic ranking
+  const econCows=[{id:292,v:38.2},{id:372,v:35.7},{id:397,v:30.4},{id:364,v:29.5},{id:121,v:28.8},{id:405,v:25.7},{id:346,v:24.8},{id:382,v:20.4},{id:136,v:19.8},{id:357,v:13.3},{id:153,v:12.3},{id:101,v:10.2}];
+  mc('ch_cowEcon',{type:'bar',data:{labels:econCows.map(c=>'#'+c.id),datasets:[{label:'Current kg/day',data:econCows.map(c=>c.v),backgroundColor:econCows.map(c=>c.v>25?'#5a8c3a':c.v>15?'#c8924a':'#b85c52')}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+
+  // Pregnancy distribution
+  mc('ch_pregDist',{type:'doughnut',data:{labels:['Pregnant (68)','Open (57)'],datasets:[{data:[68,57],backgroundColor:['#5a8c3a','#c8924a']}]},options:{plugins:{legend:{display:true,labels:{font:{size:10}}}}}});
+
+  // Calving timeline
+  mc('ch_calvingTimeline',{type:'bar',data:{labels:['Sep 26','Oct 26','Nov 26','Dec 26','Jan 27','Feb 27','Mar 27'],datasets:[{label:'Expected Calvings',data:[3,8,6,11,8,18,14],backgroundColor:'#5a8c3a'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+  // Days Open Distribution (REAL DATA) with benchmark
+  mc('ch_daysOpen',{type:'bar',data:{labels:['<60d','60-90d','91-120d','121-150d','151-200d','201-300d','>300d'],datasets:[
+    {label:'Cows',data:[11,20,13,10,6,5,2],backgroundColor:['#5a8c3a','#5a8c3a','#5a8c3a','#c8924a','#c8924a','#b85c52','#b85c52']},
+    {label:'Target Zone (<120d)',data:[null,null,null,null,null,null,null],backgroundColor:'rgba(90,140,58,.1)'}
+  ]},options:{plugins:{legend:{display:false},
+    annotation:{annotations:{target:{type:'box',xMin:-0.5,xMax:2.5,backgroundColor:'rgba(90,140,58,.08)',borderColor:'#5a8c3a',borderWidth:1,label:{display:true,content:'Target <120d',position:'start',font:{size:8}}}}}
+  },scales:{y:{beginAtZero:true}}}});
+
+  // SPC Distribution (REAL DATA) with benchmark
+  mc('ch_spcDist',{type:'bar',data:{labels:['SPC=1','SPC=2','SPC=3','SPC=4-5','SPC≥6'],datasets:[
+    {label:'Cows',data:[41,22,7,7,1],backgroundColor:['#5a8c3a','#5a8c3a','#c8924a','#b85c52','#8b4343']},
+    {label:'Target SPC <3',data:[null,null,null,null,null],backgroundColor:'rgba(90,140,58,.1)'}
+  ]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+
+  // Repro Index bar chart with benchmark
+  mc('ch_reproIdx',{type:'bar',data:{labels:['#136','#142','#405','#382','#372','#346','#101','#364','#121','#292','#397','#357','#153'],datasets:[
+    {label:'Repro Index',data:[100,100,85,82,82,80,77,76,75,75,72,55,60],
+      backgroundColor:[100,100,85,82,82,80,77,76,75,75,72,55,60].map(v=>v>=80?'#5a8c3a':v>=60?'#c8924a':'#b85c52'),borderRadius:3},
+    {label:'Target (70)',data:Array(13).fill(70),type:'line',borderColor:'#4a7c9e',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{max:105,beginAtZero:true}},plugins:{legend:{display:true,position:'bottom',labels:{font:{size:8}}}}}});
+
+  // SCC Distribution 3 months (REAL)
+  mc('ch_sccDist3m',{type:'bar',data:{labels:['<50K','50-100K','100-200K','200-400K','>400K'],datasets:[
+    {label:'May (n=107)',data:[69,10,15,9,4],backgroundColor:'rgba(200,146,74,.6)'},
+    {label:'Jun (n=97)',data:[61,18,11,5,2],backgroundColor:'rgba(90,140,58,.6)'},
+    {label:'Jul (n=104)',data:[71,18,8,5,2],backgroundColor:'rgba(212,136,131,.8)'}
+  ]},options:{plugins:{legend:{display:true,labels:{font:{size:9}}}},scales:{y:{beginAtZero:true}}}});
+
+  // F/P Distribution Jul (CORRECTED: <1.0=acidosis, 1.0-1.4=normal, >1.4=ketosis)
+  mc('ch_fpDist',{type:'doughnut',data:{labels:['<1.0 Acidosis/SARA (65)','1.0-1.2 Normal (27)','1.2-1.4 Normal-High (12)','>1.4 Ketosis (0)'],datasets:[{data:[65,27,12,0],backgroundColor:['#b85c52','#5a8c3a','#c8924a','#8b4343']}]},options:{plugins:{legend:{display:true,labels:{font:{size:8},padding:4}}}}});
+
+  // Bulk tank trend (REAL)
+  mc('ch_btTrend',{type:'line',data:{labels:['May 2026','Jun 2026','Jul 2026'],datasets:[
+    {label:'BT SCC',data:[94,68,54],borderColor:'#D48883',tension:.3,borderWidth:2,yAxisID:'y'},
+    {label:'BT Fat%',data:[3.32,3.48,3.35],borderColor:'#5a8c3a',tension:.3,borderWidth:2,yAxisID:'y1'},
+    {label:'BT Prot%',data:[3.40,3.38,3.48],borderColor:'#c8924a',tension:.3,borderWidth:2,yAxisID:'y1'}
+  ]},options:{scales:{y:{position:'left',title:{display:true,text:'SCC (×1000)',font:{size:8}},min:0,max:120},y1:{position:'right',title:{display:true,text:'%',font:{size:8}},min:3.0,max:3.6,grid:{drawOnChartArea:false}}},plugins:{legend:{display:true,labels:{font:{size:9}}}}}});
+
+  // SCC vs F/P Scatter (REAL Jul data)
+  mc('ch_sccFpScatter',{type:'scatter',data:{datasets:[{label:'Individual Cows (Jul)',data:[
+    {x:515,y:1.3},{x:315,y:1.39},{x:225,y:1.04},{x:216,y:0.80},{x:138,y:0.79},{x:117,y:1.10},{x:106,y:1.04},{x:103,y:1.29},
+    {x:101,y:0.89},{x:97,y:0.83},{x:96,y:0.99},{x:76,y:0.94},{x:75,y:1.26},{x:74,y:0.69},{x:63,y:0.91},{x:61,y:1.10},
+    {x:60,y:0.90},{x:59,y:0.98},{x:57,y:1.04},{x:50,y:0.83},{x:48,y:0.94},{x:46,y:0.94},{x:46,y:0.97},{x:44,y:1.09},
+    {x:42,y:0.98},{x:42,y:1.01},{x:39,y:0.90},{x:36,y:0.88},{x:33,y:1.32},{x:31,y:0.75},{x:28,y:0.92},{x:27,y:1.09},
+    {x:25,y:1.01},{x:24,y:0.73},{x:22,y:0.95},{x:20,y:1.0},{x:20,y:0.90},{x:19,y:0.79},{x:17,y:1.22},{x:16,y:0.97},
+    {x:16,y:0.89},{x:16,y:0.97},{x:14,y:0.94},{x:13,y:1.19},{x:13,y:1.15},{x:13,y:1.06},{x:13,y:0.90},{x:13,y:0.92},
+    {x:12,y:0.98},{x:11,y:1.00},{x:10,y:0.92},{x:10,y:0.89},{x:9,y:1.28},{x:9,y:0.81},{x:9,y:0.93},{x:8,y:0.95},
+    {x:7,y:1.09},{x:7,y:1.0},{x:7,y:1.21},{x:6,y:1.28},{x:6,y:0.79},{x:5,y:0.93},{x:5,y:0.92},{x:4,y:0.87}
+  ],borderColor:'#D48883',backgroundColor:'rgba(212,136,131,.3)',radius:3}]},options:{scales:{x:{title:{display:true,text:'SCC (×1000)',font:{size:8}},min:0,max:550},y:{title:{display:true,text:'F/P Ratio',font:{size:8}},min:0.5,max:1.5}},plugins:{legend:{display:false}}}});
+
+  // SCC trend (REAL TDRC DATA)
+  mc('ch_scc',{type:'line',data:{labels:['May 2026','Jun 2026','Jul 2026'],datasets:[
+    {label:'Median SCC',data:[33,29,24],borderColor:'#5a8c3a',tension:.3,borderWidth:3,fill:false},
+    {label:'Mean SCC',data:[82,70,56],borderColor:'#c8924a',tension:.3,borderWidth:3,fill:false},
+    {label:'Bulk Tank',data:[94,68,54],borderColor:'#D48883',tension:.3,borderWidth:2,borderDash:[5,3],fill:false},
+    {label:'Target (<50)',data:[50,50,50],borderColor:'#4a7c9e',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:true,labels:{font:{size:9}}}}}});
+
+  // SCC Risk stratification Jul (REAL)
+  mc('ch_mastitis',{type:'doughnut',data:{labels:['<50K Normal (71)','50-100K Low Risk (18)','100-200K Watch (8)','200-400K High Risk (5)','>400K Critical (2)'],datasets:[{data:[71,18,8,5,2],backgroundColor:['#5a8c3a','#7a9e7e','#c8924a','#b85c52','#8b4343']}]},options:{plugins:{legend:{display:true,labels:{font:{size:8},padding:4}}}}});
+
+  // FE by stage with benchmark
+  mc('ch_feStage',{type:'bar',data:{labels:['Early (0-60d)','Mid (61-150d)','Late (150+d)'],datasets:[
+    {label:'Actual ECM/DMI',data:[1.00,1.40,1.50],backgroundColor:['#b85c52','#c8924a','#5a8c3a']},
+    {label:'Target FE (1.4)',data:[1.4,1.4,1.4],type:'line',borderColor:'#4a7c9e',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{max:1.7}},plugins:{legend:{display:true,labels:{font:{size:9}}}}}});
+
+  // DMI vs Production
+  mc('ch_dmiProd',{type:'scatter',data:{datasets:[{label:'DMI vs Yield',data:[{x:19,y:13},{x:20,y:15},{x:21,y:18},{x:21.5,y:19.5},{x:22,y:22},{x:23,y:25},{x:24,y:28}],borderColor:'#5a8c3a',backgroundColor:'rgba(90,140,58,.3)',radius:5,borderWidth:2}]},options:{scales:{x:{title:{display:true,text:'DMI kg',font:{size:9}},min:18,max:25},y:{title:{display:true,text:'Milk kg',font:{size:9}},min:10,max:30}},plugins:{legend:{display:false}}}});
+
+  // F/P Acidosis by Lactation Stage
+  mc('ch_fpByStage',{type:'bar',data:{labels:['Transition\n(0-60d)','Early\n(61-120d)','Mid\n(121-200d)','Late\n(201-305d)','Extended\n(306+d)'],datasets:[
+    {label:'Acidosis (<1.0)',data:[61.8,80.0,66.7,57.1,62.5],backgroundColor:'#b85c52'},
+    {label:'Normal (1.0-1.4)',data:[38.2,20.0,33.3,42.9,37.5],backgroundColor:'#5a8c3a'},
+    {label:'Target Acidosis (<5%)',data:[5,5,5,5,5],type:'line',borderColor:'#4a7c9e',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{max:100,title:{display:true,text:'%',font:{size:8}}}},plugins:{legend:{display:true,labels:{font:{size:8}}}}}});
+
+  // F/P Acidosis by Pen
+  mc('ch_fpByPen',{type:'bar',data:{labels:['Pen 1\n(High)','Pen 2\n(Med)','Pen 3\n(Low)','Pen 4\n(Fresh)','Pen D\n(Dry)'],datasets:[
+    {label:'% Acidosis (F/P<1.0)',data:[40,70.6,58.3,66.7,65.2],backgroundColor:['#c8924a','#b85c52','#b85c52','#b85c52','#b85c52']},
+    {label:'Target (<5%)',data:[5,5,5,5,5],type:'line',borderColor:'#4a7c9e',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{max:80,title:{display:true,text:'%',font:{size:8}}}},plugins:{legend:{display:true,labels:{font:{size:8}}}}}});
+
+  // Penn State Sieve — Jul 2026 vs Target
+  mc('ch_sieve',{type:'bar',data:{labels:['Upper (19mm)\nLong fiber','Middle (8mm)\nMedium','Lower (4mm)\nSmall','Bottom Pan\nFine'],datasets:[
+    {label:'TMR Hi Milk (Actual)',data:[1.4,45.5,39.6,13.6],backgroundColor:['#b85c52','#5a8c3a','#b85c52','#b85c52']},
+    {label:'Target Min',data:[2,30,10,30],type:'line',borderColor:'#4a7c9e',borderWidth:2,borderDash:[4,3],pointRadius:3,fill:false},
+    {label:'Target Max',data:[8,50,20,40],type:'line',borderColor:'#c8924a',borderWidth:2,borderDash:[4,3],pointRadius:3,fill:false}
+  ]},options:{scales:{y:{max:55,title:{display:true,text:'%',font:{size:8}}}},plugins:{legend:{display:true,labels:{font:{size:8}}}}}});
+
+  // DMI by Pen comparison
+  mc('ch_dmiPen',{type:'bar',data:{labels:['Pen 1 (High)','Pen 2 (Med)','Pen 3 (Low)','Pen 4 (Fresh)'],datasets:[
+    {label:'DMI (kg)',data:[19.4,17.3,8.1,17.3],backgroundColor:['#c8924a','#c8924a','#b85c52','#5a8c3a']},
+    {label:'FE (ECM/DMI)',data:[1.29,1.15,1.86,1.44],type:'line',borderColor:'#D48883',borderWidth:2,pointRadius:4,fill:false,yAxisID:'y1'},
+    {label:'DMI Target (21kg)',data:[21,21,21,21],type:'line',borderColor:'#4a7c9e',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{beginAtZero:true,max:25,title:{display:true,text:'DMI kg',font:{size:8}}},y1:{position:'right',min:0.8,max:2.0,title:{display:true,text:'FE',font:{size:8}},grid:{drawOnChartArea:false}}},plugins:{legend:{display:true,labels:{font:{size:8}}}}}});
+
+  // Penn State Sieve Trend (Upper sieve — long fiber declining!)
+  mc('ch_sieveTrend',{type:'line',data:{labels:['Jan25','Feb25','Mar25','Apr25','May25','Jun25','Jul25','Jan26','Feb26','Mar26','Apr26','May26','Jul26'],datasets:[
+    {label:'Upper 19mm (Long Fiber)',data:[15,26.3,23.6,7,19.7,5.7,5,2.5,8.1,9.6,2.5,3.6,1.4],borderColor:'#b85c52',tension:.3,borderWidth:2.5,fill:false},
+    {label:'Middle 8mm',data:[21,22.5,22.2,40,17.6,29.8,30,42.5,36.9,32.2,38.7,42.6,45.5],borderColor:'#5a8c3a',tension:.3,borderWidth:2,fill:false},
+    {label:'Lower 4mm',data:[10,9.5,8.8,14,7.9,11.5,12,9.4,11.7,9.5,12.0,10.2,39.6],borderColor:'#c8924a',tension:.3,borderWidth:2,fill:false},
+    {label:'Bottom Pan',data:[54,41.7,45.4,38,54.8,53,53,45.6,43.4,48.8,46.8,43.7,13.6],borderColor:'#AA7C64',tension:.3,borderWidth:2,fill:false},
+    {label:'Upper Target Min (2%)',data:[2,2,2,2,2,2,2,2,2,2,2,2,2],borderColor:'#4a7c9e',borderWidth:1,borderDash:[4,3],pointRadius:0,fill:false},
+    {label:'Upper Target Max (8%)',data:[8,8,8,8,8,8,8,8,8,8,8,8,8],borderColor:'#4a7c9e',borderWidth:1,borderDash:[4,3],pointRadius:0,fill:false}
+  ]},options:{scales:{y:{min:0,max:60}},plugins:{legend:{display:true,position:'bottom',labels:{font:{size:7},boxWidth:10,padding:3}}}}});
+}
+
+// ═══════════════════════════════════════════════════════════
+// COW SELECTOR
+// ═══════════════════════════════════════════════════════════
+let selectedCow = 405;
+
+function initCowSelector(){
+  const sel=document.getElementById('cowSel');
+  COW_ORDER.forEach(id=>{
+    const c=COWS[id];
+    const b=document.createElement('button');
+    b.className='cow-btn'+(id===selectedCow?' sel':'');
+    b.textContent='#'+id+' '+c.name;
+    b.onclick=()=>{selectedCow=id;document.querySelectorAll('.cow-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');drawCowDetail();};
+    sel.appendChild(b);
+  });
+  drawCowDetail();
+}
+
+function drawCowDetail(){
+  const c=COWS[selectedCow];
+  const m=ME305[selectedCow];
+  document.getElementById('cowChartTitle').textContent='📈 #'+c.id+' '+c.name+' — Lactation Curve (Real Data)';
+  document.getElementById('me305Title').textContent='📊 #'+c.id+' '+c.name+' — 305-Day Production per Cycle';
+  
+  mc('ch_cowLact',{type:'line',data:{labels:DL,datasets:[{label:'Milk kg/day',data:c.milk,borderColor:'#D48883',backgroundColor:'rgba(212,136,131,.1)',fill:true,tension:.3,borderWidth:2.5,pointRadius:2.5,pointBackgroundColor:'#D48883',spanGaps:false}]},options:{scales:{y:{min:0,max:42}},plugins:{legend:{display:false}}}});
+
+  // 305ME bar chart with benchmark lines
+  if(m && m.cycles.length>0){
+    const labels=m.cycles.map(cy=>'Lac '+cy.n);
+    const vals=m.cycles.map(cy=>cy.me);
+    const benchLen=m.cycles.length;
+    mc('ch_305me',{type:'bar',data:{labels:labels,datasets:[
+      {label:'305ME (kg)',data:vals,backgroundColor:vals.map(v=>v>=7000?'#5a8c3a':v>=5500?'#c8924a':'#b85c52'),borderRadius:4},
+      {label:'Thai Avg (5,500)',data:Array(benchLen).fill(5500),type:'line',borderColor:'#b85c52',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false},
+      {label:'Top Thai (6,500)',data:Array(benchLen).fill(6500),type:'line',borderColor:'#c8924a',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false},
+      {label:'Holstein (8,000)',data:Array(benchLen).fill(8000),type:'line',borderColor:'#5a8c3a',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false}
+    ]},options:{scales:{y:{beginAtZero:true,max:Math.max(11000,...vals)+500}},plugins:{legend:{display:true,position:'bottom',labels:{font:{size:8},boxWidth:12,padding:4}}}}});
+  }
+
+  // Profile
+  const vals=c.milk.filter(v=>v!==null);
+  const peak=Math.max(...vals);
+  const curr=vals[vals.length-1];
+  const avg=(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+  const pts=vals.length;
+  const iofcPerDay=(curr*22.5-138).toFixed(0);
+  
+  // Latest cycle 305ME
+  const latestME=m?m.cycles[m.cycles.length-1].me:0;
+  const meTrend=m&&m.cycles.length>=2?m.cycles[m.cycles.length-1].me-m.cycles[m.cycles.length-2].me:0;
+  const meGrade=latestME>=8000?'⭐ EXCELLENT':latestME>=6500?'✓ GOOD':latestME>=5500?'⚠️ FAIR':'❌ BELOW AVG';
+  
+  let meTable='';
+  if(m){
+    meTable='<table class="dt" style="margin-top:6px;"><tr><th>Cycle</th><th>305ME</th><th>Grade</th></tr>';
+    m.cycles.forEach(cy=>{
+      const g=cy.me>=8000?'bg-g':cy.me>=5500?'bg-w':'bg-b';
+      const gt=cy.me>=8000?'EXCEL':cy.me>=6500?'GOOD':cy.me>=5500?'FAIR':'LOW';
+      meTable+=`<tr><td>Lac ${cy.n}</td><td class="n">${cy.me.toLocaleString()} kg</td><td><span class="bg ${g}">${gt}</span></td></tr>`;
+    });
+    meTable+='</table>';
+  }
+  
+  document.getElementById('cowProfile').innerHTML=`
+    <div class="kg" style="grid-template-columns:1fr 1fr;">
+      <div class="k ${c.preg==='YES'?'g':'w'}"><div class="kl">Status</div><div class="kv" style="font-size:12px;">${c.preg==='YES'?'✓ PREGNANT':'Open'}</div></div>
+      <div class="k"><div class="kl">DIM</div><div class="kv">${c.dim}<span class="u">d</span></div></div>
+      <div class="k"><div class="kl">Parity</div><div class="kv">${c.parity}</div></div>
+      <div class="k"><div class="kl">Cycles</div><div class="kv">${c.cycles}</div></div>
+      <div class="k"><div class="kl">Peak</div><div class="kv">${peak}<span class="u">kg</span></div></div>
+      <div class="k"><div class="kl">Current</div><div class="kv">${curr}<span class="u">kg</span></div></div>
+      <div class="k ${latestME>=6500?'g':latestME>=5500?'w':'b'}"><div class="kl">Latest 305ME</div><div class="kv">${latestME.toLocaleString()}<span class="u">kg</span></div></div>
+      <div class="k ${meTrend>0?'g':'w'}"><div class="kl">305ME Trend</div><div class="kv">${meTrend>0?'+':''}${meTrend.toLocaleString()}<span class="u">kg</span></div></div>
+    </div>
+    ${c.preg==='YES'?`<div class="eb"><strong>🤰 Pregnancy:</strong> AI: ${c.ai} | Due: ${c.due}</div>`:''}
+    <div class="eb"><strong>💰 IOFC:</strong> ${iofcPerDay}฿/day | ${(iofcPerDay*30/1000).toFixed(1)}K฿/month</div>
+    <div class="eb"><strong>📊 305ME Grade:</strong> ${meGrade} (Latest cycle: ${latestME.toLocaleString()} kg vs Thai avg 5,500 kg)</div>
+    ${meTable}
+    ${c.cycles>=3?'<div class="eb"><strong>⭐ ELITE:</strong> '+c.cycles+' cycles = proven fertility. Prioritize daughters for replacement.</div>':''}
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+// Quality cow data (REAL TDRC)
+const QD={
+  385:{n:'Kaek Som',s:[134,110,515],f:[3.78,3.69,5.2],p:[3.7,3.8,4],fp:[1.02,0.97,1.3]},
+  218:{n:'Duang Jan',s:[108,625,315],f:[4.16,4.59,5.5],p:[3.69,3.58,3.97],fp:[1.13,1.28,1.39]},
+  353:{n:'Krachieab',s:[509,132,225],f:[4.23,3.28,3.81],p:[2.77,3.46,3.67],fp:[1.53,0.95,1.04]},
+  191:{n:'Khao Tok',s:[231,207,216],f:[2.07,2.54,2.67],p:[3.15,2.99,3.35],fp:[0.66,0.85,0.80]},
+  350:{n:'Sardine',s:[160,184,138],f:[1.6,3.29,2.84],p:[3.4,3.25,3.6],fp:[0.47,1.01,0.79]},
+  380:{n:'Moo Wan',s:[141,96,117],f:[3.39,3.46,3.86],p:[3.27,3.3,3.5],fp:[1.04,1.05,1.10]},
+  395:{n:'Anchan',s:[283,116,106],f:[3.9,4.1,3.91],p:[3.24,3.4,3.76],fp:[1.20,1.21,1.04]},
+  388:{n:'Nan Nam',s:[139,196,103],f:[3.85,3.99,4.87],p:[3.59,3.69,3.77],fp:[1.07,1.08,1.29]},
+  // Best performers
+  312:{n:'Pailin',s:[16,11,76],f:[3.62,3.56,3.86],p:[3.91,3.82,4.12],fp:[0.93,0.93,0.94]},
+  333:{n:'Pu Pe',s:[103,83,46],f:[3.84,4.01,4.22],p:[3.94,4.12,4.34],fp:[0.97,0.97,0.97]},
+  365:{n:'Pong Paeng',s:[32,20,39],f:[3.55,3.56,3.79],p:[4.1,4.14,4.22],fp:[0.87,0.86,0.90]},
+  228:{n:'Pinmuk',s:[62,82,60],f:[3.35,3.66,3.61],p:[3.32,3.28,4.02],fp:[1.01,1.12,0.90]},
+  366:{n:'Mochi',s:[16,null,16],f:[3.5,null,3.5],p:[3.61,null,3.61],fp:[0.97,null,0.97]},
+  371:{n:'Ton Khao',s:[48,32,42],f:[4.51,5.01,3.99],p:[3.62,3.72,3.94],fp:[1.25,1.35,1.01]},
+  322:{n:'Khai Tun',s:[null,null,9],f:[null,null,3.28],p:[null,null,3.55],fp:[null,null,0.92]},
+  316:{n:'Khao Tu',s:[10,12,61],f:[4.61,4.80,4.31],p:[3.63,3.75,3.91],fp:[1.27,1.28,1.10]},
+};
+
+function showQTable(mode){
+  document.querySelectorAll('#qTableWrap .cow-btn').forEach(b=>b.classList.remove('sel'));
+  event.target.classList.add('sel');
+  const keys=mode==='risk'?[385,218,353,191,350,380,395,388]:[312,333,365,228,371,322,316,366];
+  let html='<tr><th>ID</th><th>Name</th><th>SCC May</th><th>SCC Jun</th><th>SCC Jul</th><th>Trend</th><th>Fat%</th><th>Prot%</th><th>F/P</th><th>Risk</th></tr>';
+  keys.forEach(id=>{
+    const d=QD[id];if(!d)return;
+    const s=d.s,jul=s[2]||0;
+    const trend=s[2]>s[0]?'↑':'↓';
+    const risk=jul>200?'bg-b':jul>100?'bg-w':'bg-g';
+    const riskTxt=jul>200?'HIGH':jul>100?'WATCH':'OK';
+    const bg=jul>200?'#b85c5208':jul>100?'#c8924a08':'#5a8c3a08';
+    html+=`<tr style="background:${bg}"><td class="n">${id}</td><td>${d.n}</td><td class="n">${s[0]||'-'}</td><td class="n">${s[1]||'-'}</td><td class="n">${jul||'-'}</td><td>${trend}</td><td class="n">${d.f[2]||'-'}</td><td class="n">${d.p[2]||'-'}</td><td class="n">${d.fp[2]||'-'}</td><td><span class="bg ${risk}">${riskTxt}</span></td></tr>`;
+  });
+  document.getElementById('qTable').innerHTML=html;
+}
+
+window.addEventListener('DOMContentLoaded',()=>{initNav();drawCharts();initCowSelector();showQTable('risk');});
+</script>
+</body>
+</html>
